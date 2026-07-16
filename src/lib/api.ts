@@ -1,8 +1,4 @@
-import type {
-  ChatRequest,
-  ChatResponse,
-  ModelSummary,
-} from '../../shared/types'
+import type { ChatRequest, ChatResponse, ModelSummary } from '../../shared/types'
 
 interface ApiErrorPayload {
   error?: string

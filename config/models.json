@@ -9,6 +9,7 @@
       "apiKeyEnv": "OPENROUTER_API_KEY",
       "reasoningStyle": "openrouter",
       "reasoningEffort": "medium",
+      "supportsTemperature": false,
       "maxTokens": 3000
     },
     {
@@ -20,7 +21,32 @@
       "apiKeyEnv": "OPENROUTER_API_KEY",
       "reasoningStyle": "openrouter",
       "reasoningEffort": "medium",
+      "supportsTemperature": false,
       "maxTokens": 3000
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "label": "GPT-5.6 Sol",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-5.6-sol",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "supportsTemperature": false,
+      "maxTokens": 5000
+    },
+    {
+      "id": "claude-sonnet-5",
+      "label": "Claude Sonnet 5",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "anthropic/claude-sonnet-5",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "supportsTemperature": false,
+      "maxTokens": 5000
     },
     {
       "id": "gemini-3.5-flash",
@@ -31,7 +57,32 @@
       "apiKeyEnv": "OPENROUTER_API_KEY",
       "reasoningStyle": "openrouter",
       "reasoningEffort": "medium",
+      "supportsTemperature": true,
       "maxTokens": 6000
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "label": "DeepSeek V4 Pro",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "deepseek/deepseek-v4-pro",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "supportsTemperature": true,
+      "maxTokens": 5000
+    },
+    {
+      "id": "qwen-3.7-max",
+      "label": "Qwen 3.7 Max",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "qwen/qwen3.7-max",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "supportsTemperature": true,
+      "maxTokens": 5000
     },
     {
       "id": "custom-compatible",
@@ -42,6 +93,7 @@
       "apiKeyEnv": "OPENAI_COMPAT_API_KEY",
       "reasoningStyle": "none",
       "reasoningEffort": "none",
+      "supportsTemperature": true,
       "maxTokens": 3000
     }
   ]

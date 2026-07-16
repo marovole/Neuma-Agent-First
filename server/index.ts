@@ -49,13 +49,13 @@ app.use(
   ) => {
     if (error instanceof ZodError) {
       response.status(400).json({
-        error: 'Invalid request.',
+        error: '请求参数无效。',
         details: error.issues.map((issue) => issue.message),
       })
       return
     }
 
-    const message = error instanceof Error ? error.message : 'Unknown error.'
+    const message = error instanceof Error ? error.message : '未知服务错误。'
     response.status(500).json({ error: message })
   },
 )

@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import { useCallback, useState, type Dispatch, type SetStateAction } from 'react'
 
 export function useLocalStorage<T>(
   key: string,
@@ -13,16 +13,19 @@ export function useLocalStorage<T>(
     }
   })
 
-  const persist: Dispatch<SetStateAction<T>> = (nextValue) => {
-    setValue((previous) => {
-      const resolved =
-        typeof nextValue === 'function'
-          ? (nextValue as (current: T) => T)(previous)
-          : nextValue
-      window.localStorage.setItem(key, JSON.stringify(resolved))
-      return resolved
-    })
-  }
+  const persist: Dispatch<SetStateAction<T>> = useCallback(
+    (nextValue) => {
+      setValue((previous) => {
+        const resolved =
+          typeof nextValue === 'function'
+            ? (nextValue as (current: T) => T)(previous)
+            : nextValue
+        window.localStorage.setItem(key, JSON.stringify(resolved))
+        return resolved
+      })
+    },
+    [key],
+  )
 
   return [value, persist]
 }

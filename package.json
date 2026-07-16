@@ -7,7 +7,8 @@
     "dev": "concurrently -k -n web,api -c green,blue \"pnpm dev:web\" \"pnpm dev:api\"",
     "dev:web": "vite",
     "dev:api": "tsx watch server/index.ts",
-    "build": "pnpm typecheck && vite build && tsc -p server/tsconfig.build.json",
+    "build": "pnpm typecheck && vite build && pnpm clean:server && tsc -p server/tsconfig.build.json",
+    "clean:server": "node -e \"require('node:fs').rmSync('dist-server', { recursive: true, force: true })\"",
     "start": "node dist-server/server/index.js",
     "typecheck": "tsc -b --pretty false && tsc -p server/tsconfig.json --noEmit --pretty false",
     "lint": "oxlint",
@@ -30,13 +31,13 @@
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
+    "@vitejs/plugin-react": "6.0.3",
     "concurrently": "^9.2.1",
     "oxlint": "^1.71.0",
     "prettier": "^3.8.2",
     "tsx": "^4.21.0",
     "typescript": "~6.0.2",
-    "vite": "^8.1.1",
+    "vite": "8.1.1",
     "vitest": "^4.1.0"
   }
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { hasCredential, type ModelTarget } from './model-registry.js'
+import { hasCredential, type ModelTarget } from '../model-registry.js'
 
 const apiKeyEnv = 'NEUMA_TEST_API_KEY'
 

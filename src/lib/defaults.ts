@@ -60,9 +60,7 @@ export const quickPrompts = [
   '帮我判断现在吃的补充剂有没有必要，并告诉我还缺什么信息。',
 ]
 
-export function contextForRequest(
-  context: NutritionContext,
-): NutritionContext {
+export function contextForRequest(context: NutritionContext): NutritionContext {
   if (context.localTime.trim()) return context
 
   const timezone = context.timezone.trim() || 'Asia/Shanghai'

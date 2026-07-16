@@ -44,7 +44,7 @@ export async function runChat(request: ChatRequest): Promise<ChatResponse> {
   const target = await getModelTarget(request.modelId)
   if (!hasCredential(target)) {
     throw new Error(
-      `Missing ${target.apiKeyEnv}. Add it to .env before using ${target.label}.`,
+      `模型 ${target.label} 缺少环境变量 ${target.apiKeyEnv}。请在 .env 中配置后重启服务。`,
     )
   }
 
@@ -58,8 +58,11 @@ export async function runChat(request: ChatRequest): Promise<ChatResponse> {
   const body: Record<string, unknown> = {
     model: target.model,
     messages,
-    temperature: request.temperature,
     max_tokens: target.maxTokens,
+  }
+
+  if (target.supportsTemperature !== false) {
+    body.temperature = request.temperature
   }
 
   if (target.reasoningStyle === 'openrouter') {
@@ -81,22 +84,30 @@ export async function runChat(request: ChatRequest): Promise<ChatResponse> {
     headers['X-Title'] = 'Neuma Agent First'
   }
 
+  const endpoint = `${target.baseUrl.replace(/\/$/, '')}/chat/completions`
   const started = performance.now()
-  const response = await fetch(
-    `${target.baseUrl.replace(/\/$/, '')}/chat/completions`,
-    {
+  let response: Response
+  try {
+    response = await fetch(endpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(180_000),
-    },
-  )
+    })
+  } catch (error) {
+    if (error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name)) {
+      throw new Error(`模型 ${target.label} 在 180 秒内没有返回，请稍后重试。`)
+    }
+    throw new Error(
+      `无法连接模型 ${target.label}（${target.baseUrl}）。请确认目标服务已启动且地址可访问。`,
+    )
+  }
   const latencyMs = Math.round(performance.now() - started)
   const responseText = await response.text()
 
   if (!response.ok) {
     throw new Error(
-      `${target.provider} returned ${response.status}: ${responseText.slice(0, 500)}`,
+      `${target.provider} 返回 ${response.status}：${responseText.slice(0, 500)}`,
     )
   }
 
@@ -105,7 +116,7 @@ export async function runChat(request: ChatRequest): Promise<ChatResponse> {
     id?: string
   }
   const content = extractContent(payload)
-  if (!content) throw new Error('The model returned an empty response.')
+  if (!content) throw new Error(`模型 ${target.label} 返回了空回答。`)
 
   const createdAt = new Date().toISOString()
   const meta = {
@@ -117,6 +128,7 @@ export async function runChat(request: ChatRequest): Promise<ChatResponse> {
     promptVersion: PROMPT_VERSION,
     promptHash: compiled.promptHash,
     templateHash: compiled.templateHash,
+    temperature: target.supportsTemperature !== false ? request.temperature : undefined,
     latencyMs,
     usage: extractUsage(payload),
     createdAt,

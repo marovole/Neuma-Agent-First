@@ -14,6 +14,7 @@ const modelConfigSchema = z.object({
       apiKeyEnv: z.string().min(1),
       reasoningStyle: z.enum(['openrouter', 'openai', 'none']),
       reasoningEffort: z.enum(['none', 'low', 'medium', 'high']),
+      supportsTemperature: z.boolean().optional(),
       maxTokens: z.number().int().positive().max(20_000),
     }),
   ),
@@ -52,7 +53,7 @@ export async function loadModelTargets(): Promise<ModelTarget[]> {
 
 export async function getModelTarget(modelId: string): Promise<ModelTarget> {
   const target = (await loadModelTargets()).find((item) => item.id === modelId)
-  if (!target) throw new Error(`Unknown model target: ${modelId}`)
+  if (!target) throw new Error(`未知模型目标：${modelId}`)
   return target
 }
 
@@ -63,5 +64,7 @@ export async function listModelSummaries(): Promise<ModelSummary[]> {
     provider: target.provider,
     model: target.model,
     configured: hasCredential(target),
+    credentialMode: isLocalTarget(target) ? 'none' : 'api-key',
+    supportsTemperature: target.supportsTemperature !== false,
   }))
 }

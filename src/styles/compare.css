@@ -1,0 +1,282 @@
+.compare-workspace {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 31px clamp(20px, 3.3vw, 48px) 48px;
+  background: var(--surface);
+  scrollbar-width: thin;
+}
+
+.compare-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.compare-intro > div {
+  width: min(760px, 100%);
+}
+
+.compare-intro h1 {
+  font-size: clamp(26px, 2.6vw, 38px);
+}
+
+.compare-intro > div > p:last-child {
+  margin: 13px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.secondary-button,
+.primary-button {
+  min-height: 38px;
+  padding: 8px 13px;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.primary-button {
+  border: 0;
+  color: var(--surface);
+  background: var(--leaf);
+}
+
+.experiment-setup {
+  margin-top: 27px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--surface-soft);
+}
+
+.question-field textarea {
+  min-height: 88px;
+  font-size: 13px;
+}
+
+.arm-config-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.arm-config-grid fieldset {
+  margin: 0;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 253, 248, 0.78);
+}
+
+.arm-config-grid legend {
+  padding: 0 6px;
+  color: var(--vermilion);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.experiment-controls {
+  margin-top: 16px;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.toggle-control {
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.toggle-control input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-track {
+  width: 34px;
+  height: 19px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  border-radius: 99px;
+  background: var(--line-strong);
+  transition: 160ms ease;
+}
+
+.toggle-track::after {
+  content: '';
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(45, 55, 43, 0.2);
+  transition: 160ms ease;
+}
+
+.toggle-control input:checked + .toggle-track {
+  background: var(--leaf);
+}
+
+.toggle-control input:checked + .toggle-track::after {
+  transform: translateX(15px);
+}
+
+.result-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.result-card {
+  min-width: 0;
+  min-height: 400px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--surface-soft);
+}
+
+.result-card > header {
+  min-height: 64px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.result-card header > div:first-child {
+  min-width: 0;
+  gap: 10px;
+}
+
+.result-card header > div > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.result-card header strong {
+  font-size: 13px;
+}
+
+.result-card header small {
+  overflow: hidden;
+  color: var(--ink-faint);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arm-badge {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--surface);
+  background: var(--vermilion);
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rating {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.rating button {
+  padding: 2px;
+  border: 0;
+  color: var(--line-strong);
+  background: transparent;
+}
+
+.rating button.active {
+  color: var(--vermilion);
+  fill: var(--vermilion);
+}
+
+.rating button.active svg {
+  fill: currentColor;
+}
+
+.result-content {
+  max-height: 650px;
+  min-height: 335px;
+  overflow-y: auto;
+  padding: 18px;
+  scrollbar-width: thin;
+}
+
+.result-placeholder {
+  min-height: 290px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.preference-panel {
+  margin-top: 15px;
+  padding: 15px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid rgba(47, 107, 80, 0.22);
+  border-radius: 12px;
+  background: var(--leaf-soft);
+}
+
+.preference-panel > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.preference-panel strong {
+  color: var(--leaf-dark);
+  font-size: 13px;
+}
+
+.preference-panel span {
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+
+.preference-buttons {
+  gap: 6px;
+}
+
+.preference-buttons button {
+  padding: 7px 10px;
+  border: 1px solid rgba(47, 107, 80, 0.25);
+  border-radius: 8px;
+  color: var(--leaf-dark);
+  background: rgba(255, 253, 248, 0.7);
+  font-size: 11px;
+}
+
+.preference-buttons button.active {
+  color: var(--surface);
+  background: var(--leaf);
+}

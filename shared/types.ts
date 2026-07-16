@@ -41,6 +41,8 @@ export interface ModelSummary {
   provider: string
   model: string
   configured: boolean
+  credentialMode: 'api-key' | 'none'
+  supportsTemperature: boolean
 }
 
 export interface UsageSummary {
@@ -59,6 +61,7 @@ export interface RunMeta {
   promptVersion: string
   promptHash: string
   templateHash: string
+  temperature?: number
   latencyMs: number
   usage: UsageSummary
   createdAt: string

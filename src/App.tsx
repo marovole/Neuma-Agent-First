@@ -1,105 +1,173 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useEffect, useState } from 'react'
+import type { ChatMessage, ModelSummary, PromptMode } from '../shared/types'
 import './App.css'
+import { ChatWorkspace } from './components/ChatWorkspace'
+import { CompareLab } from './components/CompareLab'
+import { ContextPanel } from './components/ContextPanel'
+import { Header, type WorkspaceView } from './components/Header'
+import { useLocalStorage } from './hooks/useLocalStorage'
+import { fetchModels, postChat } from './lib/api'
+import { contextForRequest, exampleContext } from './lib/defaults'
+import { downloadJson } from './lib/export'
+
+function createConversationId(): string {
+  return `chat-${crypto.randomUUID()}`
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [view, setView] = useState<WorkspaceView>('chat')
+  const [models, setModels] = useState<ModelSummary[]>([])
+  const [modelError, setModelError] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  const [chatError, setChatError] = useState('')
+  const [context, setContext] = useLocalStorage('neuma-first:context', exampleContext)
+  const [messages, setMessages] = useLocalStorage<ChatMessage[]>(
+    'neuma-first:messages',
+    [],
+  )
+  const [conversationId, setConversationId] = useLocalStorage(
+    'neuma-first:conversation-id',
+    createConversationId(),
+  )
+  const [selectedModelId, setSelectedModelId] = useLocalStorage(
+    'neuma-first:model-id',
+    '',
+  )
+  const [promptMode, setPromptMode] = useLocalStorage<PromptMode>(
+    'neuma-first:prompt-mode',
+    'full',
+  )
+  const [temperature, setTemperature] = useLocalStorage('neuma-first:temperature', 0.4)
+
+  useEffect(() => {
+    let active = true
+    fetchModels()
+      .then((nextModels) => {
+        if (!active) return
+        setModels(nextModels)
+        setModelError('')
+        if (!nextModels.some((model) => model.id === selectedModelId)) {
+          const preferred = nextModels[0]
+          if (preferred) setSelectedModelId(preferred.id)
+        }
+      })
+      .catch((error) => {
+        if (!active) return
+        setModelError(error instanceof Error ? error.message : '无法读取模型配置')
+      })
+    return () => {
+      active = false
+    }
+  }, [selectedModelId, setSelectedModelId])
+
+  const sendMessage = async (content: string) => {
+    if (!selectedModelId || isSending) return
+
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content,
+      createdAt: new Date().toISOString(),
+    }
+    const requestMessages = [...messages, userMessage]
+    setMessages(requestMessages)
+    setChatError('')
+    setIsSending(true)
+
+    try {
+      const response = await postChat({
+        conversationId,
+        modelId: selectedModelId,
+        promptMode,
+        temperature,
+        messages: requestMessages.map(({ role, content: messageContent }) => ({
+          role,
+          content: messageContent,
+        })),
+        context: contextForRequest(context),
+      })
+      setMessages((current) => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          content: response.content,
+          createdAt: response.meta.createdAt,
+          meta: response.meta,
+        },
+      ])
+    } catch (error) {
+      setChatError(error instanceof Error ? error.message : '请求失败，请重试。')
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  const newChat = () => {
+    if (messages.length > 0 && !window.confirm('清空当前对话并开始新会话？')) {
+      return
+    }
+    setMessages([])
+    setConversationId(createConversationId())
+    setChatError('')
+  }
+
+  const exportSession = () => {
+    downloadJson(`neuma-session-${Date.now()}.json`, {
+      exportedAt: new Date().toISOString(),
+      conversationId,
+      selectedModelId,
+      promptMode,
+      temperature,
+      context,
+      messages,
+    })
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-frame">
+      <Header
+        view={view}
+        onViewChange={setView}
+        apiReady={models.length > 0 && !modelError}
+      />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      {modelError ? (
+        <div className="service-error">
+          <strong>本地 API 未连接</strong>
+          <span>{modelError}</span>
+          <code>pnpm dev</code>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg className="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg className="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg className="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg className="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      ) : null}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <div className={`workspace-layout ${view}`}>
+        <ContextPanel context={context} onChange={setContext} />
+        {view === 'chat' ? (
+          <ChatWorkspace
+            models={models}
+            selectedModelId={selectedModelId}
+            onModelChange={setSelectedModelId}
+            promptMode={promptMode}
+            onPromptModeChange={setPromptMode}
+            temperature={temperature}
+            onTemperatureChange={setTemperature}
+            messages={messages}
+            isSending={isSending}
+            error={chatError}
+            onSend={sendMessage}
+            onNewChat={newChat}
+            onExport={exportSession}
+          />
+        ) : (
+          <CompareLab
+            key={models.map((model) => model.id).join(':')}
+            models={models}
+            context={context}
+            temperature={temperature}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
