@@ -1,0 +1,48 @@
+{
+  "models": [
+    {
+      "id": "gpt-5.6-luna",
+      "label": "GPT-5.6 Luna",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-5.6-luna",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "maxTokens": 3000
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "label": "GPT-5.6 Terra",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "openai/gpt-5.6-terra",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "maxTokens": 3000
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "label": "Gemini 3.5 Flash",
+      "provider": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "google/gemini-3.5-flash",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "reasoningStyle": "openrouter",
+      "reasoningEffort": "medium",
+      "maxTokens": 6000
+    },
+    {
+      "id": "custom-compatible",
+      "label": "Custom compatible API",
+      "provider": "Custom",
+      "baseUrl": "http://localhost:11434/v1",
+      "model": "your-model-id",
+      "apiKeyEnv": "OPENAI_COMPAT_API_KEY",
+      "reasoningStyle": "none",
+      "reasoningEffort": "none",
+      "maxTokens": 3000
+    }
+  ]
+}
