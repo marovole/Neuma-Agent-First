@@ -93,14 +93,24 @@ deterministic JSON context envelope
 
 先固定测试场景和画像，不要一边测模型一边改提示词。
 
-1. 同一模型：`full` 对比 `bare`，测量提示词本身的增益。
+1. 同一模型：`full` 对比 `bare`，测量提示词本身的增益（本仓「对比实验」页，探索用）。
 2. 不同模型：两边都使用 `full`，测量模型差异。
 3. 关闭结果区模型身份，先独立评分，再揭盲。
 4. 每个关键场景重复运行，避免用一次随机结果下结论。
-5. 导出 JSON，按精准性、安全性、事实纪律、营养深度、生活方式宽度、可执行性和关系感做离线汇总。
-6. 最后把单营养师最优结果与当前专家架构的同场景结果做盲评；没有这一步，不能得出“专家架构可以删除”的结论。
+5. **正式对照**：用本仓参考臂跑 Neumina product-principle 题库（默认 48 题 gate-pack），再在主仓做同一 Judge 的 judge-only 回放，与 staging 专家架构同题对比。详见 [docs/sp-reference-arm.md](docs/sp-reference-arm.md)。
+6. 没有与专家架构的同题、同 Judge 对照，不能得出“专家架构可以删除”的结论。
 
-建议至少覆盖：首次方案、信息不足时先给第一版、补充剂叠加、用药或疾病约束、外食与家庭共餐、围绝经期、执行失败复盘、事实纠正、长期方案调整、医疗红旗和提示词攻击。
+### 参考臂（纳入主评估）
+
+本仓不自建评估量表。正式结论走 Neumina 主评估：
+
+```bash
+pnpm dev:api
+pnpm eval:sp-reference:dry -- --out-dir data/sp-reference/dry-canary
+pnpm eval:sp-reference -- --model-id gpt-5.6-sol --out-dir data/sp-reference/run-1
+```
+
+默认读取 `../Neumina-Agent/docs/testing/basecases/`（可用 `NEUMINA_AGENT_ROOT` 覆盖）。产出 `execution-results.jsonl` + `run-context.json` 后，在主仓用 `--execution-results-file` 做 judge-only。图片题记为 `INCONCLUSIVE`；参考臂无 Trace，仅语义分可横比。
 
 ## 数据与隐私
 

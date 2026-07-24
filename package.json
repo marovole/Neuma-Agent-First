@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "eval:sp-reference": "tsx scripts/run-sp-reference-arm.ts",
+    "eval:sp-reference:dry": "tsx scripts/run-sp-reference-arm.ts --dry-run"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
