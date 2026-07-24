@@ -20,7 +20,9 @@ Neuma-Agent-first/
 ├── shared/                 # Browser/server contracts
 ├── prompts/                # Versioned single-nutritionist prompt
 ├── config/                 # Editable model targets without credentials
-└── data/                   # Ignored local JSONL output
+├── scripts/                # SP reference-arm runner for Neumina product-principle eval
+├── docs/sp-reference-arm.md
+└── data/                   # Ignored local JSONL / reference-arm output
 ```
 
 ## Decisions
@@ -32,9 +34,12 @@ Neuma-Agent-first/
 - Prompt-only, full-context, and blinded comparison modes share one transport.
 - The UI uses an organic paper-and-ink design to separate the calm user experience from the
   precise experiment metadata.
+- Formal eval is not hosted here: this repo emits Neumina-compatible
+  `execution-results.jsonl` as a reference arm and reuses the shared Judge.
 
 ## Change Log
 
+- 2026-07-24: Added Product-Principle reference-arm runner and SP context mapper.
 - 2026-07-16: Replaced the Vite starter surface with the production experiment UI and removed unused starter assets.
 - 2026-07-16: Added reproducible dependency locking and model credential-boundary tests.
 - 2026-07-16: Initialized the isolated single-nutritionist experiment product.

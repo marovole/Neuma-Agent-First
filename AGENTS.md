@@ -19,9 +19,11 @@ prompt and explicit runtime context.
 - `src/`: React experiment product.
 - `server/`: local API proxy, prompt compiler, provider adapter, and optional run logger.
 - `shared/`: browser/server data contracts.
+- `scripts/`: Product-Principle reference-arm runner (maps SP cases → `/api/chat` → Neumina-compatible artifacts).
 - `prompts/`: versioned static nutritionist prompt.
 - `config/`: non-secret model registry.
-- `data/`: ignored local JSONL run data.
+- `docs/sp-reference-arm.md`: how this experiment plugs into Neumina eval as a reference arm.
+- `data/`: ignored local JSONL / reference-arm output.
 
 ## Commands
 
@@ -33,6 +35,8 @@ pnpm test
 pnpm typecheck
 pnpm lint
 pnpm build
+pnpm eval:sp-reference:dry
+pnpm eval:sp-reference
 ```
 
 ## Experiment Integrity
@@ -44,3 +48,5 @@ pnpm build
 - The `full` mode uses the same static prompt and a deterministic runtime-context envelope.
 - Do not interpret a prompt-only win as evidence that memory, governed evidence, deterministic
   calculations, or plan lifecycle state can be deleted.
+- Formal comparison with the expert architecture uses Neumina's product-principle suite and Judge
+  via the reference-arm artifacts; do not invent a parallel rubric in this repo.
